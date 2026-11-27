@@ -1,0 +1,40 @@
+migration sha256 before: 5b0606e8d59b4d4b6bde4da77d28583e1920cfb94111868057300f9fa62b1c00
+=== PHASE A: 原样全量 pytest ===
+...................                                                      [100%]
+19 passed in 68.54s (0:01:08)
+PHASE A exit=0
+=== PHASE B: 变异（播客间类型改成 lounge）跑 test_ac3_seed.py ===
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+_________________________ test_seed_six_types_each_one _________________________
+
+session = <sqlalchemy.orm.session.Session object at 0x7e8d03a81d60>
+
+    def test_seed_six_types_each_one(session):
+        """种子跑完：6 种 space_type 各有 1 个空间。"""
+        inserted = seed(session)
+        assert inserted["spaces"] == 6
+        counts = dict(
+            session.query(SiteSpace.space_type, func.count())
+            .group_by(SiteSpace.space_type)
+            .all()
+        )
+>       assert set(counts) == set(SPACE_TYPES), f"6 种 space_type 不全：{counts}"
+E       AssertionError: 6 种 space_type 不全：{'event_hall': 1, 'lounge': 2, 'meeting_room': 1, 'open_desk': 1, 'private_office': 1}
+E       assert {'event_hall'...ivate_office'} == {'event_hall'...ivate_office'}
+E         
+E         Extra items in the right set:
+E         'podcast_studio'
+E         Use -v to get more diff
+
+tests/test_ac3_seed.py:32: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ac3_seed.py::test_seed_six_types_each_one - AssertionError:...
+1 failed, 2 passed in 12.81s
+PHASE B exit=1
+=== PHASE C: 原样全量 pytest 再跑一遍 ===
+...................                                                      [100%]
+19 passed in 62.43s (0:01:02)
+PHASE C exit=0
+migration sha256 after: 5b0606e8d59b4d4b6bde4da77d28583e1920cfb94111868057300f9fa62b1c00
+MUTATION CHECK: PASS
